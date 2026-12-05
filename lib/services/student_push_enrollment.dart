@@ -25,7 +25,7 @@ class StudentPushEnrollment {
 
   Future<void> _runInOrder(Future<void> Function() action) {
     final next = _pending.then((_) => action());
-    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return next;
   }
 
