@@ -196,6 +196,19 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _openInformation(BuildContext context, String kind) async {
+    if (kind == 'mentorship') {
+      final account = _studentAccountKey.currentState;
+      if (account == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Student sign-in is unavailable in this build.'),
+        ));
+        return;
+      }
+      if (await account.promptStudentSignIn() && context.mounted) {
+        account.openMentorship();
+      }
+      return;
+    }
     if ((kind == 'support' || kind == 'contact') &&
         stagingApiBase.isNotEmpty) {
       final account = _studentAccountKey.currentState;

@@ -76,7 +76,7 @@ class NativeStudentFormsApi {
       }
       final bytes = <int>[];
       await for (final chunk in response.timeout(const Duration(seconds: 15))) {
-        if (bytes.length + chunk.length > 32768) {
+        if (bytes.length + chunk.length > (path == 'mentorship' ? 262144 : 32768)) {
           throw const FormatException('Response too large.');
         }
         bytes.addAll(chunk);
@@ -93,6 +93,14 @@ class NativeStudentFormsApi {
     } finally {
       client.close(force: true);
     }
+  }
+
+  Future<Map<String, dynamic>> loadMentorship() =>
+      _send('mentorship', get: true);
+
+  Future<void> changeMentorship(String action, String id) async {
+    final result = await _send('mentorship', fields: {'action': action, 'id': id});
+    if (result['ok'] != true) throw StateError('Session update was not confirmed.');
   }
 
   Future<void> sendContact({

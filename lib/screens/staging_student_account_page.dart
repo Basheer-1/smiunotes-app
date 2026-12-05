@@ -1,3 +1,4 @@
+import 'mentorship_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
 import '../models/student_profile.dart';
@@ -255,6 +256,21 @@ class StagingStudentAccountPageState
     if (!mounted || !runtime.coordinator.authenticated) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => NativeStudentCardFormPage(api: _forms),
+    ));
+  }
+
+  void openMentorship() {
+    if (!mounted || !runtime.coordinator.authenticated) return;
+    final profile = runtime.coordinator.profile;
+    if (profile?.verificationStatus != 'verified' ||
+        profile?.accountStatus != 'active') {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Verify your Student Card before using Mentorship.'),
+      ));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MentorshipPage(api: _forms),
     ));
   }
 
