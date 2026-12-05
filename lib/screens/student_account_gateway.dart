@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'dart:typed_data';
 
 import '../models/student_profile.dart';
 import '../services/mobile_auth_api.dart';
