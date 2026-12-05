@@ -72,7 +72,7 @@ class _NotificationInboxPageState extends State<NotificationInboxPage> {
         const Text('Your SMIUNotes inbox',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        const Text('University updates, verification decisions and important '
+        const Text('University announcements, verification decisions and important '
           'account activity. New-note broadcasts are disabled.'),
         const SizedBox(height: 24),
         if (_actionError != null)

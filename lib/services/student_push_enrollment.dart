@@ -44,7 +44,8 @@ class StudentPushEnrollment {
   }
 
   Future<bool> get isOptedIn async =>
-      await storage.read(key: _enabledKey) == 'yes';
+      await storage.read(key: _enabledKey) == 'yes' &&
+      await bridge.notificationsAllowed();
 
   Future<void> enable({required String currentAccessToken, bool automatic = false}) =>
       _runInOrder(() async {

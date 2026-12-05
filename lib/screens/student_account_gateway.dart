@@ -7,6 +7,8 @@ import 'student_login_page.dart';
 import '../widgets/profile_avatar.dart';
 import '../services/native_profile_settings_api.dart';
 import 'native_information_pages.dart';
+import '../services/android_push_bridge.dart';
+import 'package:flutter/services.dart';
 import 'native_notification_preferences_page.dart';
 import 'native_public_content_page.dart';
 import 'native_profile_settings_page.dart';
@@ -133,6 +135,19 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
     Navigator.of(context).pop();
   }
 
+  Future<void> refreshPushStatus() async {
+    final profile = _profile;
+    if (!mounted || profile == null || widget.onLoadPushEnabled == null) return;
+    try {
+      final enabled = await widget.onLoadPushEnabled!();
+      if (mounted && identical(profile, _profile)) {
+        setState(() => _pushEnabled = enabled);
+      }
+    } catch (_) {
+      // A settings lookup should never interrupt sign-in.
+    }
+  }
+
   Future<void> _togglePush(bool enabled) async {
     if (_pushBusy || _busy || !widget.pushAvailable || _profile == null) return;
     setState(() { _pushBusy = true; _error = null; });
@@ -147,6 +162,18 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
         await action();
       }
       if (mounted) setState(() => _pushEnabled = enabled);
+    } on PlatformException catch (error) {
+      if (mounted && error.code == 'PERMISSION_DENIED') {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: const Text('Allow notifications in Android settings.'),
+          action: SnackBarAction(
+            label: 'Open settings',
+            onPressed: const AndroidPushBridge().openNotificationSettings,
+          ),
+        ));
+      } else if (mounted) {
+        setState(() => _error = 'Unable to change push notifications. Try again.');
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Unable to change push notifications. Try again.');
@@ -165,13 +192,6 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
     });
     widget.onProfileChanged?.call(null);
     try {
-      if (widget.pushAvailable && widget.onDisablePush != null) {
-        try {
-          await widget.onDisablePush!();
-        } catch (_) {
-          // Local sign-out is required even if the remote device is offline.
-        }
-      }
       _pushEnabled = false;
       await widget.signOut();
     } catch (_) {
@@ -445,7 +465,7 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
                 SwitchListTile(
                   key: const Key('account-push-optin'),
                   title: const Text('Phone notifications'),
-                  subtitle: const Text('Account and university updates. No new-notes spam.'),
+                  subtitle: const Text('Account, verification, contributor, mentorship and announcement alerts.'),
                   value: _pushEnabled,
                   onChanged: (_busy || _pushBusy)
                     ? null : (enabled) => _togglePush(enabled),

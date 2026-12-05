@@ -95,6 +95,14 @@ class StagingStudentAccountPageState
     } catch (_) {
       // OS permission may be denied or the remote dispatcher unavailable.
       // Sign-in still succeeds; user can retry from Profile settings.
+    } finally {
+      _gatewayKey.currentState?.refreshPushStatus();
+    }
+  }
+
+  void retryAutomaticPush() {
+    if (pushEnabled && runtime.coordinator.authenticated) {
+      _enrolAfterVerification();
     }
   }
 
@@ -254,6 +262,8 @@ class StagingStudentAccountPageState
     baseUrl: widget.httpsBaseUrl,
     tokenProvider: _currentVerifiedToken,
   );
+
+  NativeStudentFormsApi get mentorshipApi => _forms;
 
   void openNativeCardVerification() {
     if (!mounted || !runtime.coordinator.authenticated) return;

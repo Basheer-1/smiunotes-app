@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessaging
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,6 +21,8 @@ class MainActivity : FlutterActivity() {
     private val channelName = "smiunotes/push"
     private val notificationPermissionRequest = 5127
     private var pendingTokenResult: MethodChannel.Result? = null
+    private var pendingPermissionResult: MethodChannel.Result? = null
+    private val notificationPromptKey = "notification_permission_requested"
     private val imagePickerRequest = 6134
     private var pendingImageResult: MethodChannel.Result? = null
 
@@ -70,31 +74,42 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "notificationsAllowed" -> result.success(notificationsAllowed())
+                    "openNotificationSettings" -> {
+                        val intent = if (Build.VERSION.SDK_INT >= 26) {
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else {
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(Uri.fromParts("package", packageName, null))
+                        }
+                        startActivity(intent)
+                        result.success(null)
+                    }
+                    "requestPermission" -> {
+                        if (notificationsAllowed() || !canPromptForNotifications(automatic = true)) {
+                            result.success(notificationsAllowed())
+                        } else if (pendingTokenResult != null || pendingPermissionResult != null) {
+                            result.success(false)
+                        } else {
+                            pendingPermissionResult = result
+                            showNotificationPermissionPrompt()
+                        }
+                    }
                     "requestToken" -> {
                         if (call.argument<Boolean>("consent") != true) {
                             result.error("CONSENT_REQUIRED", "User opt-in required.", null)
                         } else if (pendingTokenResult != null) {
                             result.error("BUSY", "Permission request already in progress.", null)
-                        } else if (Build.VERSION.SDK_INT >= 33 &&
-                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            val preferences = getSharedPreferences(
-                                SmiuNotesMessagingService.PREFS, MODE_PRIVATE
-                            )
-                            val promptedKey = "notification_permission_requested"
-                            if (call.argument<Boolean>("automatic") == true &&
-                                preferences.getBoolean(promptedKey, false)) {
-                                result.error("PERMISSION_DENIED", "Notifications are disabled.", null)
-                                return@setMethodCallHandler
-                            }
-                            preferences.edit().putBoolean(promptedKey, true).apply()
+                        } else if (pendingPermissionResult != null) {
                             pendingTokenResult = result
-                            requestPermissions(
-                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                                notificationPermissionRequest
-                            )
-                        } else {
+                        } else if (notificationsAllowed()) {
                             obtainToken(result)
+                        } else if (canPromptForNotifications(call.argument<Boolean>("automatic") == true)) {
+                            pendingTokenResult = result
+                            showNotificationPermissionPrompt()
+                        } else {
+                            result.error("PERMISSION_DENIED", "Notifications are disabled.", null)
                         }
                     }
                     "disablePush" -> {
@@ -148,6 +163,29 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun notificationsAllowed(): Boolean =
+        NotificationManagerCompat.from(this).areNotificationsEnabled()
+
+    private fun canPromptForNotifications(automatic: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            return false
+        }
+        val asked = getSharedPreferences(SmiuNotesMessagingService.PREFS, MODE_PRIVATE)
+            .getBoolean(notificationPromptKey, false)
+        return !asked || (!automatic &&
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+    }
+
+    private fun showNotificationPermissionPrompt() {
+        getSharedPreferences(SmiuNotesMessagingService.PREFS, MODE_PRIVATE)
+            .edit().putBoolean(notificationPromptKey, true).apply()
+        requestPermissions(
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            notificationPermissionRequest
+        )
+    }
+
     private fun obtainToken(result: MethodChannel.Result) {
         SmiuNotesMessagingService.createChannel(this)
         FirebaseMessaging.getInstance().isAutoInitEnabled = true
@@ -167,12 +205,16 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != notificationPermissionRequest) return
-        val result = pendingTokenResult ?: return
+        val allowed = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED &&
+            notificationsAllowed()
+        val permissionResult = pendingPermissionResult
+        pendingPermissionResult = null
+        permissionResult?.success(allowed)
+        val tokenResult = pendingTokenResult
         pendingTokenResult = null
-        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            obtainToken(result)
-        } else {
-            result.error("PERMISSION_DENIED", "Notifications are disabled.", null)
+        if (tokenResult != null) {
+            if (allowed) obtainToken(tokenResult)
+            else tokenResult.error("PERMISSION_DENIED", "Notifications are disabled.", null)
         }
     }
 }
