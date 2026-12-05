@@ -78,7 +78,9 @@ class StagingStudentAccountPageState
 
   Future<void> enableGuestAnnouncements() async {
     if (!pushEnabled || !_pushSessionRestored || _pushSigningOut ||
-        runtime.coordinator.authenticated) return;
+        runtime.coordinator.authenticated) {
+      return;
+    }
     try {
       await const AndroidPushBridge().setGuestAnnouncements(true);
     } catch (_) {
