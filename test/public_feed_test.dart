@@ -54,8 +54,10 @@ class FakeApi extends PublicFeedApi {
           'summary': 'Schedule announcement',
           'body': 'Exams start soon',
           'category': 'inside',
-          'event_date': '2026-12-01',
-          'deadline_date': '2026-11-29',
+          'event_date': DateTime.now().toUtc().add(const Duration(days: 7))
+              .toIso8601String().split('T').first,
+          'deadline_date': DateTime.now().toUtc().add(const Duration(days: 5))
+              .toIso8601String().split('T').first,
         },
       ],
     };
