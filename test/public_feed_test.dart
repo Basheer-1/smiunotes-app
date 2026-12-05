@@ -3,6 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smiunotes_mobile/screens/public_feed_page.dart';
 import 'package:smiunotes_mobile/services/public_feed_api.dart';
 
+final _testNow = DateTime.now().toUtc();
+final _testEventDate = _dateOnly(_testNow.add(const Duration(days: 7)));
+final _testDeadlineDate = _dateOnly(_testNow.add(const Duration(days: 5)));
+
+String _dateOnly(DateTime date) => date.toIso8601String().split('T').first;
+
 class FakeApi extends PublicFeedApi {
   const FakeApi();
   @override
@@ -54,10 +60,8 @@ class FakeApi extends PublicFeedApi {
           'summary': 'Schedule announcement',
           'body': 'Exams start soon',
           'category': 'inside',
-          'event_date': DateTime.now().toUtc().add(const Duration(days: 7))
-              .toIso8601String().split('T').first,
-          'deadline_date': DateTime.now().toUtc().add(const Duration(days: 5))
-              .toIso8601String().split('T').first,
+          'event_date': _testEventDate,
+          'deadline_date': _testDeadlineDate,
         },
       ],
     };
@@ -240,8 +244,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Exams start soon'), findsOneWidget);
     expect(find.text('Category: inside'), findsOneWidget);
-    expect(find.text('Event: 2026-12-01'), findsOneWidget);
-    expect(find.text('Deadline: 2026-11-29'), findsOneWidget);
+    expect(find.text('Event: $_testEventDate'), findsOneWidget);
+    expect(find.text('Deadline: $_testDeadlineDate'), findsOneWidget);
   });
   testWidgets('Catalogue note viewer uses the same configured API',
       (tester) async {
