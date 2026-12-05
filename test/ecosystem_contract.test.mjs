@@ -8,7 +8,10 @@ const supported = JSON.parse(readFileSync(
 const clone = () => structuredClone(supported);
 
 test("Android has explicit native student feature support and safe policies", () => {
-  assert.equal(validateContract(supported).features.length, 14);
+  const contract = validateContract(supported);
+  assert.equal(contract.features.length, 15);
+  assert.ok(contract.features.includes("mentorship"));
+  assert.ok(contract.endpoints.includes("/api/mobile/v1/mentorship"));
   assert.equal(compareContracts(clone(), supported), true);
 });
 
