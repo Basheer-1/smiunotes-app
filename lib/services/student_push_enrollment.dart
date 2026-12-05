@@ -5,11 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'android_push_bridge.dart';
 import 'push_registration_api.dart';
 
-/// Explicit opt-in only, behind a separately approved build feature gate.
+/// Defaults to enrollment after sign-in, subject to Android permission and the build gate.
 /// Device identifier is generated on-device; the Supabase backend stores
 /// registration scoped to the currently authenticated account.
 class StudentPushEnrollment {
-  const StudentPushEnrollment({
+  StudentPushEnrollment({
     required this.api,
     this.bridge = const AndroidPushBridge(),
     this.storage = const FlutterSecureStorage(),
@@ -21,6 +21,13 @@ class StudentPushEnrollment {
 
   static const _idKey = 'smiunotes.android.device_id.v1';
   static const _enabledKey = 'smiunotes.android.push_optin.v1';
+  Future<void> _pending = Future<void>.value();
+
+  Future<void> _runInOrder(Future<void> Function() action) {
+    final next = _pending.then((_) => action());
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return next;
+  }
 
   Future<String> _deviceId() async {
     final existing = await storage.read(key: _idKey);
@@ -39,14 +46,16 @@ class StudentPushEnrollment {
   Future<bool> get isOptedIn async =>
       await storage.read(key: _enabledKey) == 'yes';
 
-  Future<void> enable({required String currentAccessToken}) async {
-    // The native permission prompt occurs only after this explicit action.
+  Future<void> enable({required String currentAccessToken, bool automatic = false}) =>
+      _runInOrder(() async {
+    if (automatic && await storage.read(key: _enabledKey) == 'no') return;
     // Caller must verify the Supabase student session before invoking.
     if (!api.enabled) throw StateError('Android push not available.');
     final deviceId = await _deviceId();
     final fcm = await bridge.requestToken(
       userOptedIn: true,
       verifiedSession: currentAccessToken.length >= 30,
+      automatic: automatic,
     );
     try {
       await api.register(
@@ -59,22 +68,29 @@ class StudentPushEnrollment {
       await storage.write(key: _enabledKey, value: 'yes');
     } catch (_) {
       // No half-enrolled local state on a failed backend write.
-      await storage.delete(key: _enabledKey);
+      if (await storage.read(key: _enabledKey) == 'yes') {
+        await storage.delete(key: _enabledKey);
+      }
       await bridge.deleteToken();
       rethrow;
     }
-  }
+  });
 
-  Future<void> disable({required String? currentAccessToken}) async {
+  Future<void> disable({required String? currentAccessToken, bool rememberOptOut = true}) =>
+      _runInOrder(() async {
     final id = await storage.read(key: _idKey);
     try {
       if (api.enabled && id != null && currentAccessToken != null) {
         await api.unregister(accessToken: currentAccessToken, deviceId: id);
       }
     } finally {
-      // Local permission to receive is revoked even if server is offline.
-      await storage.delete(key: _enabledKey);
+      // Keep an explicit opt-out across sign-out and app restarts.
+      if (rememberOptOut) {
+        await storage.write(key: _enabledKey, value: 'no');
+      } else if (await storage.read(key: _enabledKey) == 'yes') {
+        await storage.delete(key: _enabledKey);
+      }
       await bridge.deleteToken();
     }
-  }
+  });
 }
