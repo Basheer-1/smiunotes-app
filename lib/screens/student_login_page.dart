@@ -289,7 +289,7 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
                 ),
               const SizedBox(height: 14),
               if (error != null) Text(error!,
-                style: const TextStyle(color: Colors.red)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
               FilledButton(
                 key: const Key('login-submit'),
                 onPressed: busy ? null : execute,

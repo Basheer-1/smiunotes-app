@@ -21,6 +21,7 @@ void main() {
     for (final brightness in Brightness.values) {
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(brightness: brightness),
+        themeAnimationDuration: Duration.zero,
         home: const MentorshipPage(api: _MentorshipApi()),
       ));
       await tester.pumpAndSettle();
@@ -46,6 +47,7 @@ void main() {
     for (final brightness in Brightness.values) {
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(brightness: brightness),
+        themeAnimationDuration: Duration.zero,
         home: page,
       ));
       await tester.pump();

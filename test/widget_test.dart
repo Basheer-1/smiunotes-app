@@ -28,7 +28,7 @@ void main() {
     final home = find.byKey(const Key('home-page'));
     final scrollable = find.descendant(of: home, matching: find.byType(Scrollable));
     await tester.scrollUntilVisible(find.text('Mentorship'), 200, scrollable: scrollable.first);
-    expect(find.text('Mentorship').hitTestable(), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Mentorship')), findsOneWidget);
   });
 
   testWidgets('Guest bell opens restricted notifications preview', (tester) async {

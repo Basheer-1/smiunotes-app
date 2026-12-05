@@ -119,7 +119,7 @@ class _MobileChallengeDialogState extends State<_MobileChallengeDialog> {
               ),
             ]),
             if (_error != null) Text(_error!,
-              style: const TextStyle(color: Colors.red)),
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
             Expanded(child: WebViewWidget(controller: _web)),
           ],
         ),
