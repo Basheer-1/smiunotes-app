@@ -16,7 +16,7 @@ class AndroidPushBridge {
       throw StateError('Verified sign-in and notification consent required.');
     }
     final token = await _channel.invokeMethod<String>(
-      'requestToken', {'consent': true, 'automatic': automatic},
+      'requestToken', {'consent': true, if (automatic) 'automatic': true},
     );
     if (token == null || token.length < 30 || token.length > 4096 ||
         !RegExp(r'^[A-Za-z0-9:_-]+$').hasMatch(token)) {
