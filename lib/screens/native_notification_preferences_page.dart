@@ -70,21 +70,21 @@ class _NativeNotificationPreferencesPageState
             padding: const EdgeInsets.all(23),
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [
-                colors.primary, const Color(0xFF4775AB),
+                colors.primaryContainer, colors.surfaceContainerHigh,
               ]),
               borderRadius: BorderRadius.circular(24),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.notifications_active_outlined,
-                  color: Colors.white, size: 32),
-                SizedBox(height: 13),
+                  color: colors.onPrimaryContainer, size: 32),
+                const SizedBox(height: 13),
                 Text('Your alerts, your choice.',
-                  style: TextStyle(color: Colors.white,
+                  style: TextStyle(color: colors.onPrimaryContainer,
                     fontSize: 24, fontWeight: FontWeight.w900)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text('Choose which optional university updates you receive. Essential account and security alerts stay enabled.',
-                  style: TextStyle(color: Colors.white, height: 1.5)),
+                  style: TextStyle(color: colors.onPrimaryContainer, height: 1.5)),
               ],
             ),
           ),

@@ -626,6 +626,8 @@ class _HomePage extends StatelessWidget {
                 caption: 'By department & semester',
                 onTap: () => onOpenInformation('catalogue')),
               _QuickLink(icon: Icons.campaign_outlined, title: 'Updates', caption: 'Stay informed', onTap: () => onNavigate(2)),
+              _QuickLink(icon: Icons.school_outlined, title: 'Mentorship',
+                caption: 'Book a session', onTap: () => onOpenInformation('mentorship')),
               _QuickLink(icon: Icons.forum_outlined, title: 'Community', caption: 'Connect & discuss', onTap: () => onNavigate(3)),
               _QuickLink(icon: Icons.person_outline, title: 'Profile',
                 caption: 'Your student space', onTap: () => onNavigate(5)),

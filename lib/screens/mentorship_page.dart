@@ -130,9 +130,15 @@ class _MentorshipPageState extends State<MentorshipPage> {
             ));
           }
           final preferred = _preferred;
-          final matches = _rows(data['slots']).where((slot) {
+          final available = _rows(data['slots']);
+          final catalog = data['topics'];
+          final topics = catalog is List
+              ? catalog.whereType<String>().toSet()
+              : available.map((slot) => slot['topic']).whereType<String>().toSet();
+          final selectedTopic = topics.contains(_topic) ? _topic : '';
+          final matches = available.where((slot) {
             final start = DateTime.parse(slot['starts_at'] as String);
-            return (_topic.isEmpty || slot['topic'] == _topic) &&
+            return (selectedTopic.isEmpty || slot['topic'] == selectedTopic) &&
                 (preferred == null || !start.isBefore(preferred));
           }).toList();
           final exact = matches.where((slot) =>
@@ -149,12 +155,12 @@ class _MentorshipPageState extends State<MentorshipPage> {
                 const Text('Book a 30-minute session with an SMIU student mentor.'),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
-                  value: _topic,
+                  value: selectedTopic,
                   isExpanded: true,
-                  items: const [
-                    DropdownMenuItem(value: '', child: Text('All topics')),
-                    DropdownMenuItem(value: 'Programming', child: Text('Programming')),
-                    DropdownMenuItem(value: 'Career guidance', child: Text('Career guidance')),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('All topics')),
+                    for (final topic in topics)
+                      DropdownMenuItem(value: topic, child: Text(topic)),
                   ],
                   onChanged: (topic) => setState(() => _topic = topic ?? ''),
                 ),

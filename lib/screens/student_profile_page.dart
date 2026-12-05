@@ -46,7 +46,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     padding: const EdgeInsets.fromLTRB(20, 20, 20, 116),
     children: [
       const Text('My profile', style: TextStyle(
-        fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF102B4B))),
+        fontSize: 28, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       const Text('Your SMIUNotes student identity and verification status.'),
       const SizedBox(height: 20),
@@ -56,7 +56,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lock_outline, size: 34, color: Color(0xFF183C68)),
+              Icon(Icons.lock_outline, size: 34),
               SizedBox(height: 14),
               Text('Student sign-in is coming soon', style: TextStyle(
                 fontSize: 20, fontWeight: FontWeight.w800)),
