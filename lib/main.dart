@@ -184,7 +184,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       if (!mounted) return;
       final justAllowed = _notificationsBlocked && allowed;
       setState(() => _notificationsBlocked = !allowed);
-      if (justAllowed) _studentAccountKey.currentState?.retryAutomaticPush();
+      final account = _studentAccountKey.currentState;
+      if (allowed) {
+        if (account == null) {
+          await bridge.setGuestAnnouncements(true);
+        } else if (justAllowed) {
+          account.retryAutomaticPush();
+        } else {
+          await account.enableGuestAnnouncements();
+        }
+      }
     } catch (_) {
       // Non-Android builds have no Android permission bridge.
     }

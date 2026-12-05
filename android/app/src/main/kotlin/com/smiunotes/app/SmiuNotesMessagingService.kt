@@ -22,6 +22,9 @@ class SmiuNotesMessagingService : FirebaseMessagingService() {
         const val CHANNEL_ID = "smiunotes_alerts"
         const val PREFS = "smiunotes_push"
         const val OPTED_IN = "opted_in"
+        const val GUEST_BLOCKED = "guest_blocked"
+        const val PUBLIC_TOPIC = "smiunotes_guest_announcements_v1"
+        const val PUBLIC_CHANNEL = "smiunotes_public_announcements"
         private val CATEGORIES = setOf(
             "verification", "account", "contributor", "admin",
             "updates", "community", "support"
@@ -31,6 +34,9 @@ class SmiuNotesMessagingService : FirebaseMessagingService() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
                     as NotificationManager
+                manager.createNotificationChannel(NotificationChannel(
+                    PUBLIC_CHANNEL, "Public announcements", NotificationManager.IMPORTANCE_DEFAULT
+                ))
                 manager.createNotificationChannel(
                     NotificationChannel(
                         CHANNEL_ID, "SMIUNotes notifications",
@@ -45,13 +51,14 @@ class SmiuNotesMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val optedIn = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(OPTED_IN, false)
-        if (!optedIn) return
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED) return
 
         val category = message.data["category"] ?: return
-        if (category !in CATEGORIES) return  // Never publish-note broadcasts.
+        val publicAnnouncement = category == "public_announcement"
+        if (!publicAnnouncement && (!optedIn || category !in CATEGORIES)) return
+        val channel = if (publicAnnouncement) PUBLIC_CHANNEL else CHANNEL_ID
         val notificationId = message.data["notificationId"] ?: return
         if (!Regex("^[a-fA-F0-9-]{36}$").matches(notificationId)) return
 
@@ -68,7 +75,7 @@ class SmiuNotesMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            Notification.Builder(this, CHANNEL_ID)
+            Notification.Builder(this, channel)
         else
             @Suppress("DEPRECATION") Notification.Builder(this)
 

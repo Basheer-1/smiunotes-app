@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../services/android_push_bridge.dart';
 import 'mentorship_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
@@ -71,6 +73,27 @@ class StagingStudentAccountPageState
   }
 
   bool _autoPushAttempted = false;
+  bool _pushSessionRestored = false;
+  bool _pushSigningOut = false;
+
+  Future<void> enableGuestAnnouncements() async {
+    if (!pushEnabled || !_pushSessionRestored || _pushSigningOut ||
+        runtime.coordinator.authenticated) return;
+    try {
+      await const AndroidPushBridge().setGuestAnnouncements(true);
+    } catch (_) {
+      // The next app resume can retry guest subscription.
+    }
+  }
+
+  Future<bool> _restoreWithGuestPush() async {
+    try {
+      return await runtime.coordinator.restoreAndVerify();
+    } finally {
+      _pushSessionRestored = true;
+      unawaited(enableGuestAnnouncements());
+    }
+  }
 
   /// On sign-in, try native push enrolment once for an active account.
   /// A denied OS permission or unavailable backend never blocks login.
@@ -91,6 +114,7 @@ class StagingStudentAccountPageState
 
   Future<void> _enrolAfterVerification() async {
     try {
+      await const AndroidPushBridge().setGuestAnnouncements(false);
       await push.enable(currentAccessToken: _currentVerifiedToken(), automatic: true);
     } catch (_) {
       // OS permission may be denied or the remote dispatcher unavailable.
@@ -103,38 +127,52 @@ class StagingStudentAccountPageState
   void retryAutomaticPush() {
     if (pushEnabled && runtime.coordinator.authenticated) {
       _enrolAfterVerification();
+    } else {
+      enableGuestAnnouncements();
     }
   }
 
   Future<void> signOutAndClearOfflineLease() async {
-    if (pushEnabled) {
-      try {
-        await push.disable(
-          currentAccessToken: runtime.controller.accessToken,
-          rememberOptOut: false,
-        );
-      } catch (_) {
-        // A session must still be wiped if push revocation fails.
+    _pushSigningOut = true;
+    try {
+      if (pushEnabled) {
+        try {
+          await push.disable(
+            currentAccessToken: runtime.controller.accessToken,
+            rememberOptOut: false,
+          );
+        } catch (_) {
+          // A session must still be wiped if push revocation fails.
+        }
       }
+      await OfflineNotesStore.clearActiveLease();
+      await runtime.coordinator.signOut();
+    } finally {
+      _pushSigningOut = false;
+      unawaited(enableGuestAnnouncements());
     }
-    await OfflineNotesStore.clearActiveLease();
-    await runtime.coordinator.signOut();
   }
 
   Future<void> signOutAllDevices() async {
-    if (pushEnabled) {
-      try {
-        await push.disable(
-          currentAccessToken: runtime.controller.accessToken,
-          rememberOptOut: false,
-        );
-      } catch (_) {
-        // Even if remote FCM revoke is unavailable, secure session wipe
-        // must still continue.
+    _pushSigningOut = true;
+    try {
+      if (pushEnabled) {
+        try {
+          await push.disable(
+            currentAccessToken: runtime.controller.accessToken,
+            rememberOptOut: false,
+          );
+        } catch (_) {
+          // Even if remote FCM revoke is unavailable, secure session wipe
+          // must still continue.
+        }
       }
+      await OfflineNotesStore.clearActiveLease();
+      await runtime.controller.signOutAll(runtime.sessionApi.revokeAll);
+    } finally {
+      _pushSigningOut = false;
+      unawaited(enableGuestAnnouncements());
     }
-    await OfflineNotesStore.clearActiveLease();
-    await runtime.controller.signOutAll(runtime.sessionApi.revokeAll);
   }
 
   Future<bool> loadUpdatePreference() async {
@@ -532,7 +570,7 @@ class StagingStudentAccountPageState
       httpsOrigin: widget.httpsBaseUrl,
     ),
     acceptAndVerify: runtime.coordinator.acceptAndVerify,
-    restoreAndVerify: runtime.coordinator.restoreAndVerify,
+    restoreAndVerify: _restoreWithGuestPush,
     loadValidatedProfile: () => runtime.coordinator.profile,
     signOut: signOutAndClearOfflineLease,
     signOutAll: signOutAllDevices,

@@ -16,6 +16,9 @@ class AndroidPushBridge {
   Future<void> openNotificationSettings() =>
       _channel.invokeMethod<void>('openNotificationSettings');
 
+  Future<void> setGuestAnnouncements(bool enabled) =>
+      _channel.invokeMethod<void>('setGuestAnnouncements', {'enabled': enabled});
+
   Future<String> requestToken({
     required bool userOptedIn,
     required bool verifiedSession,
