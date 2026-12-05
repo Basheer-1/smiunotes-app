@@ -73,7 +73,6 @@ class StagingStudentAccountPageState
   bool _autoPushAttempted = false;
 
   /// On sign-in, try native push enrolment once for an active account.
-  /// Android's permission dialog has already been offered by the shell.
   /// A denied OS permission or unavailable backend never blocks login.
   void _onStudentProfileChanged(StudentProfile? profile) {
     widget.onProfileChanged?.call(profile);
@@ -92,9 +91,7 @@ class StagingStudentAccountPageState
 
   Future<void> _enrolAfterVerification() async {
     try {
-      if (!await push.isOptedIn && runtime.controller.accessToken != null) {
-        await push.enable(currentAccessToken: _currentVerifiedToken());
-      }
+      await push.enable(currentAccessToken: _currentVerifiedToken(), automatic: true);
     } catch (_) {
       // OS permission may be denied or the remote dispatcher unavailable.
       // Sign-in still succeeds; user can retry from Profile settings.
@@ -104,7 +101,10 @@ class StagingStudentAccountPageState
   Future<void> signOutAndClearOfflineLease() async {
     if (pushEnabled) {
       try {
-        await push.disable(currentAccessToken: runtime.controller.accessToken);
+        await push.disable(
+          currentAccessToken: runtime.controller.accessToken,
+          rememberOptOut: false,
+        );
       } catch (_) {
         // A session must still be wiped if push revocation fails.
       }
@@ -116,7 +116,10 @@ class StagingStudentAccountPageState
   Future<void> signOutAllDevices() async {
     if (pushEnabled) {
       try {
-        await push.disable(currentAccessToken: runtime.controller.accessToken);
+        await push.disable(
+          currentAccessToken: runtime.controller.accessToken,
+          rememberOptOut: false,
+        );
       } catch (_) {
         // Even if remote FCM revoke is unavailable, secure session wipe
         // must still continue.

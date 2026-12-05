@@ -44,6 +44,13 @@ void main() {
     expect(calls.single.arguments, {'consent': true});
   });
 
+  test('automatic enrollment marks the native permission request', () async {
+    await bridge.requestToken(
+      userOptedIn: true, verifiedSession: true, automatic: true,
+    );
+    expect(calls.single.arguments, {'consent': true, 'automatic': true});
+  });
+
   test('explicit local disable invokes native deletion', () async {
     await bridge.deleteToken();
     expect(calls.single.method, 'disablePush');
