@@ -75,6 +75,29 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "notificationsAllowed" -> result.success(notificationsAllowed())
+                    "setGuestAnnouncements" -> {
+                        val enabled = call.argument<Boolean>("enabled") == true
+                        if (!notificationsAllowed()) {
+                            result.success(null)
+                        } else {
+                            val messaging = FirebaseMessaging.getInstance()
+                            val preferences = getSharedPreferences(SmiuNotesMessagingService.PREFS, MODE_PRIVATE)
+                            val canSubscribe = !preferences.getBoolean(SmiuNotesMessagingService.OPTED_IN, false) &&
+                                !preferences.getBoolean(SmiuNotesMessagingService.GUEST_BLOCKED, false)
+                            if (enabled && !canSubscribe) {
+                                result.success(null)
+                            } else {
+                                SmiuNotesMessagingService.createChannel(this)
+                                val task = if (enabled)
+                                    messaging.subscribeToTopic(SmiuNotesMessagingService.PUBLIC_TOPIC)
+                                else messaging.unsubscribeFromTopic(SmiuNotesMessagingService.PUBLIC_TOPIC)
+                                task.addOnCompleteListener {
+                                    if (it.isSuccessful) result.success(null)
+                                    else result.error("FCM_UNAVAILABLE", "Announcement subscription unavailable.", null)
+                                }
+                            }
+                        }
+                    }
                     "openNotificationSettings" -> {
                         val intent = if (Build.VERSION.SDK_INT >= 26) {
                             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -114,12 +137,16 @@ class MainActivity : FlutterActivity() {
                     }
                     "disablePush" -> {
                         getSharedPreferences(SmiuNotesMessagingService.PREFS, MODE_PRIVATE)
-                            .edit().putBoolean(SmiuNotesMessagingService.OPTED_IN, false).apply()
+                            .edit().putBoolean(SmiuNotesMessagingService.GUEST_BLOCKED, true)
+                            .putBoolean(SmiuNotesMessagingService.OPTED_IN, false).apply()
                         FirebaseMessaging.getInstance().isAutoInitEnabled = false
                         FirebaseMessaging.getInstance().deleteToken()
                             .addOnCompleteListener { task ->
-                                if (task.isSuccessful) result.success(null)
-                                else result.error("TOKEN_REMOVE_FAILED", "Unable to remove device token.", null)
+                                if (task.isSuccessful) {
+                                    getSharedPreferences(SmiuNotesMessagingService.PREFS, MODE_PRIVATE)
+                                        .edit().remove(SmiuNotesMessagingService.GUEST_BLOCKED).apply()
+                                    result.success(null)
+                                } else result.error("TOKEN_REMOVE_FAILED", "Unable to remove device token.", null)
                             }
                     }
                     else -> result.notImplemented()
@@ -188,8 +215,12 @@ class MainActivity : FlutterActivity() {
 
     private fun obtainToken(result: MethodChannel.Result) {
         SmiuNotesMessagingService.createChannel(this)
-        FirebaseMessaging.getInstance().isAutoInitEnabled = true
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+        val messaging = FirebaseMessaging.getInstance()
+        messaging.isAutoInitEnabled = true
+        messaging.unsubscribeFromTopic(SmiuNotesMessagingService.PUBLIC_TOPIC).continueWithTask {
+            if (!it.isSuccessful) throw it.exception ?: IllegalStateException("Unsubscribe failed")
+            messaging.token
+        }.addOnCompleteListener { task ->
             if (!task.isSuccessful || task.result.isNullOrBlank()) {
                 result.error("FCM_UNAVAILABLE", "Push token unavailable.", null)
             } else {
