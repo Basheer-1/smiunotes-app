@@ -138,7 +138,8 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                 contentPadding: const EdgeInsets.all(12),
                 title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    CircleAvatar(radius: 12, backgroundColor: const Color(0xFF315D76),
+                    CircleAvatar(radius: 12, backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                      foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
                       child: Text((raw['author_name']?.toString().isNotEmpty == true)
                         ? raw['author_name'].toString()[0].toUpperCase() : '?',
                         style: const TextStyle(fontSize: 11))),
@@ -159,11 +160,11 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
                     const SizedBox(height: 5),
                     Text(raw['preview']?.toString() ?? '', maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: Color(0xFFA7BBD0))),
+                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 8),
                     Text(
                       "${friendlyTime(raw['created_at'])} · ${raw['replies'] ?? 0} replies",
-                      style: const TextStyle(fontSize: 10, color: Color(0xFF9DC8E1))),
+                      style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   ],
                 ),
                 onTap: () {

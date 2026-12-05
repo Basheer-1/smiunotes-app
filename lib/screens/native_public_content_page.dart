@@ -23,18 +23,18 @@ class NativePublicContentPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(26),
                 gradient: LinearGradient(colors: [
-                  colors.primary, const Color(0xFF4775AB),
+                  colors.primaryContainer, colors.surfaceContainerHigh,
                 ]),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(info.icon, size: 32, color: Colors.white),
+                Icon(info.icon, size: 32, color: colors.onPrimaryContainer),
                 const SizedBox(height: 16),
-                Text(info.title, style: const TextStyle(
-                  color: Colors.white, fontSize: 27,
+                Text(info.title, style: TextStyle(
+                  color: colors.onPrimaryContainer, fontSize: 27,
                   height: 1.2, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
-                Text(info.intro, style: const TextStyle(
-                  color: Colors.white, height: 1.55, fontSize: 15)),
+                Text(info.intro, style: TextStyle(
+                  color: colors.onPrimaryContainer, height: 1.55, fontSize: 15)),
               ]),
             ),
             const SizedBox(height: 17),

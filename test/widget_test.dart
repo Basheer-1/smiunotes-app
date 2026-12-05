@@ -20,6 +20,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Campus Updates'), findsOneWidget);
   });
+  testWidgets('Home has a visible Mentorship entry', (tester) async {
+    await tester.pumpWidget(const SmiuNotesApp());
+    await tester.tap(find.byKey(const Key('open-classic-home')));
+    await tester.pumpAndSettle();
+
+    final home = find.byKey(const Key('home-page'));
+    final scrollable = find.descendant(of: home, matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.text('Mentorship'), 200, scrollable: scrollable.first);
+    expect(find.descendant(of: home, matching: find.text('Mentorship')), findsOneWidget);
+  });
+
   testWidgets('Guest bell opens restricted notifications preview', (tester) async {
     await tester.pumpWidget(const SmiuNotesApp());
     await tester.tap(find.byTooltip('Notifications'));

@@ -58,17 +58,18 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
   Widget _panel({required Widget child}) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: const Color(0xFF172738),
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFF263B50)),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),
     child: child,
   );
 
   @override
   Widget build(BuildContext context) {
-    const foreground = Color(0xFFE4EFFB);
-    const secondary = Color(0xFF9BB2C7);
+    final colors = Theme.of(context).colorScheme;
+    final foreground = colors.onSurface;
+    final secondary = colors.onSurfaceVariant;
     return RefreshIndicator(
       onRefresh: load,
       child: ListView(
@@ -80,7 +81,7 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
             height: 36,
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xFF172738),
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(11),
             ),
             child: Row(children: [
@@ -93,11 +94,12 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: showContributors == entry.$1
-                          ? const Color(0xFF396B87) : Colors.transparent,
+                          ? colors.primaryContainer : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Text(entry.$2, style: const TextStyle(
-                      color: foreground, fontSize: 12, fontWeight: FontWeight.w700)),
+                    child: Text(entry.$2, style: TextStyle(
+                      color: showContributors == entry.$1
+                          ? colors.onPrimaryContainer : foreground, fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                 )),
             ]),
@@ -105,17 +107,17 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
           const SizedBox(height: 22),
           if (showContributors) ...[
             Row(children: [
-              const Expanded(child: Text('Department Top 10', style:
+              Expanded(child: Text('Department Top 10', style:
                 TextStyle(color: foreground, fontWeight: FontWeight.w800, fontSize: 14))),
               TextButton(onPressed: widget.onOpenContributors,
                 child: const Text('View all')),
             ]),
             if (loading) const Center(child: CircularProgressIndicator())
             else if (error != null) ...[
-              Text(error!, style: const TextStyle(color: secondary)),
+              Text(error!, style: TextStyle(color: secondary)),
               TextButton(onPressed: load, child: const Text('Retry')),
             ] else if (boards.isEmpty)
-              _panel(child: const Text('No contributor rankings available yet.',
+              _panel(child: Text('No contributor rankings available yet.',
                 style: TextStyle(color: secondary)))
             else
               for (final board in boards) ...[
@@ -123,10 +125,10 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
                   child: Row(children: [
                     Expanded(child: Text(
                       board['name']?.toString() ?? 'Department',
-                      style: const TextStyle(color: foreground,
+                      style: TextStyle(color: foreground,
                         fontWeight: FontWeight.w800))),
                     Text('${(board['leaders'] is List ? board['leaders'] as List : const []).length} contributors',
-                      style: const TextStyle(color: secondary, fontSize: 11)),
+                      style: TextStyle(color: secondary, fontSize: 11)),
                   ])),
                 _panel(child: Column(children: [
                   for (final raw in (board['leaders'] is List
@@ -136,30 +138,31 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
                         child: Row(children: [
                           SizedBox(width: 28, child: Text(
                             '#${raw['rank'] ?? '–'}',
-                            style: const TextStyle(color: secondary, fontSize: 12))),
+                            style: TextStyle(color: secondary, fontSize: 12))),
                           CircleAvatar(radius: 15,
-                            backgroundColor: const Color(0xFF315C77),
+                            backgroundColor: colors.secondaryContainer,
+                            foregroundColor: colors.onSecondaryContainer,
                             child: Text((raw['name']?.toString().isNotEmpty == true)
                               ? raw['name'].toString()[0].toUpperCase() : '?',
-                              style: const TextStyle(color: foreground, fontSize: 12))),
+                              style: const TextStyle(fontSize: 12))),
                           const SizedBox(width: 8),
                           Expanded(child: Text(raw['name']?.toString() ?? 'Contributor',
                             maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: foreground,
+                            style: TextStyle(color: foreground,
                               fontSize: 12, fontWeight: FontWeight.w700))),
                           Text('${raw['notes'] ?? 0} notes',
-                            style: const TextStyle(color: secondary, fontSize: 11)),
+                            style: TextStyle(color: secondary, fontSize: 11)),
                         ])),
                 ])),
               ],
             const SizedBox(height: 18),
             _panel(child: Row(children: [
-              const Expanded(child: Column(
+              Expanded(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Share your course notes', style: TextStyle(
                     color: foreground, fontWeight: FontWeight.w800)),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text('Help classmates prepare for exams.',
                     style: TextStyle(color: secondary, fontSize: 12)),
                 ],
@@ -168,14 +171,14 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
                 child: const Text('Explore')),
             ])),
           ] else ...[
-            const Text('Support SMIUNotes', style: TextStyle(
+            Text('Support SMIUNotes', style: TextStyle(
               color: foreground, fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
-            _panel(child: const Column(crossAxisAlignment: CrossAxisAlignment.start,
+            _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Keep study resources free for everyone.',
                   style: TextStyle(color: foreground, fontWeight: FontWeight.w800)),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text('Your support helps maintain the student platform.',
                   style: TextStyle(color: secondary)),
               ],

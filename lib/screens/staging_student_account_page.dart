@@ -539,6 +539,7 @@ class StagingStudentAccountPageState
     onOpenNativeSupport: openNativeSupport,
     onOpenNativeContact: openNativeContact,
     onOpenBookmarks: openSavedNotes,
+    onOpenMentorship: openMentorship,
     pushAvailable: pushEnabled,
     onEnablePush: pushEnabled ? enablePush : null,
     onDisablePush: pushEnabled ? disablePush : null,

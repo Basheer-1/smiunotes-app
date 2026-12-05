@@ -223,20 +223,20 @@ class _PublicFeedPageState extends State<PublicFeedPage>
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
                 child: Row(children: [
-                  const Icon(Icons.menu_book_rounded, color: Color(0xFF80BDD9)),
+                  Icon(Icons.menu_book_rounded, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 11),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Continue studying', style: TextStyle(
-                        color: Color(0xFF9DCBE4), fontSize: 10)),
+                      Text('Continue studying', style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
                       const SizedBox(height: 4),
                       Text(note['title']?.toString() ?? 'Saved note',
                         maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                     ])),
                   const SizedBox(width: 10),
-                  const Text('Resume ›', style: TextStyle(fontSize: 11,
-                    color: Color(0xFFC4E9FF))),
+                  Text('Resume ›', style: TextStyle(fontSize: 11,
+                    color: Theme.of(context).colorScheme.primary)),
                 ])),
             ));
         },
@@ -421,8 +421,8 @@ class _PublicFeedPageState extends State<PublicFeedPage>
             Row(children: [
               const Expanded(child: Text('Active Deadlines', style: TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w800))),
-              Text('${deadlineRows.length} on this page', style: const TextStyle(
-                fontSize: 10, color: Color(0xFF65C8A4))),
+              Text('${deadlineRows.length} on this page', style: TextStyle(
+                fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ]),
             const SizedBox(height: 8),
             SizedBox(height: 245, child: ListView(scrollDirection: Axis.horizontal,
@@ -727,9 +727,9 @@ class _FeedTile extends StatelessWidget {
             height: compactUpdate ? 92 : 65,
             width: double.infinity,
             decoration: BoxDecoration(gradient: LinearGradient(
-              colors: [scheme.primary, scheme.tertiary])),
-            child: const Icon(Icons.campaign_outlined, size: 42,
-              color: Colors.white),
+              colors: [scheme.primaryContainer, scheme.surfaceContainerHigh])),
+            child: Icon(Icons.campaign_outlined, size: 42,
+              color: scheme.onPrimaryContainer),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -803,16 +803,17 @@ class _UpdateStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final (label, icon, foreground, background) = switch (status) {
       UniversityUpdateStatus.active => (
         'Active', Icons.check_circle_outline_rounded,
-        const Color(0xFF147D50), const Color(0xFFE6F7ED)),
+        colors.onTertiaryContainer, colors.tertiaryContainer),
       UniversityUpdateStatus.upcoming => (
         'Upcoming', Icons.event_outlined,
-        const Color(0xFF1959A5), const Color(0xFFE6F0FF)),
+        colors.onPrimaryContainer, colors.primaryContainer),
       UniversityUpdateStatus.expired => (
         'Expired', Icons.schedule_outlined,
-        const Color(0xFFA83342), const Color(0xFFFFEBEE)),
+        colors.onErrorContainer, colors.errorContainer),
     };
     return Container(
       key: Key('update-status-${status.name}'),

@@ -621,6 +621,8 @@ class _HomePage extends StatelessWidget {
           builder: (context, constraints) {
             final wide = constraints.maxWidth > 600;
             final items = [
+              _QuickLink(icon: Icons.school_outlined, title: 'Mentorship',
+                caption: 'Book a session', onTap: () => onOpenInformation('mentorship')),
               _QuickLink(icon: Icons.menu_book_outlined, title: 'Notes', caption: 'Study smarter', onTap: () => onNavigate(1)),
               _QuickLink(icon: Icons.view_list_outlined, title: 'Browse catalogue',
                 caption: 'By department & semester',

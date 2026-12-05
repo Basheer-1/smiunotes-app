@@ -100,7 +100,7 @@ class _CommunityComposerPageState extends State<CommunityComposerPage> {
           decoration: const InputDecoration(labelText: 'Message'),
         ),
         if (error.isNotEmpty)
-          Text(error, style: const TextStyle(color: Colors.red)),
+          Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('composer-submit'),

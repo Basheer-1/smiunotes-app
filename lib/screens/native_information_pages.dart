@@ -4,7 +4,6 @@ import 'secure_website_form_page.dart';
 import 'native_student_forms.dart';
 import '../services/native_student_forms_api.dart';
 
-const _brand = Color(0xFF183C68);
 
 class NativeInformationPage extends StatelessWidget {
   const NativeInformationPage({super.key, required this.kind,
@@ -25,7 +24,7 @@ class NativeInformationPage extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [
-                colors.primary, const Color(0xFF4775AB),
+                colors.primaryContainer, colors.surfaceContainerHigh,
               ]),
               borderRadius: BorderRadius.circular(26),
             ),
@@ -33,15 +32,15 @@ class NativeInformationPage extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(support ? Icons.favorite_rounded : Icons.mark_email_read_rounded,
-                  color: Colors.white, size: 34),
+                  color: colors.onPrimaryContainer, size: 34),
                 const SizedBox(height: 18),
                 Text(support ? 'Keep learning free.' : 'We are here to help.',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 28)),
+                  style: TextStyle(color: colors.onPrimaryContainer, fontWeight: FontWeight.w800, fontSize: 28)),
                 const SizedBox(height: 12),
                 Text(support
                   ? 'SMIUNotes is a student-maintained project. Your optional support helps keep notes and learning resources available.'
                   : 'Found an issue, need help with your account, or have a suggestion? Get in touch with the student team.',
-                  style: const TextStyle(color: Colors.white, height: 1.55)),
+                  style: TextStyle(color: colors.onPrimaryContainer, height: 1.55)),
               ],
             ),
           ),
@@ -103,7 +102,6 @@ class NativeInformationPage extends StatelessWidget {
             label: Text(support ? 'Continue to support form'
                 : 'Continue to contact form'),
             style: FilledButton.styleFrom(
-              backgroundColor: _brand, foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(52),
             ),
           ),

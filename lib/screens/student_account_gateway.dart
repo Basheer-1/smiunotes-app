@@ -30,6 +30,7 @@ class StudentAccountGateway extends StatefulWidget {
     this.onOpenNativeSupport,
     this.onOpenNativeContact,
     this.onOpenBookmarks,
+    this.onOpenMentorship,
     this.onEnablePush,
     this.onDisablePush,
     this.onLoadPushEnabled,
@@ -59,6 +60,7 @@ class StudentAccountGateway extends StatefulWidget {
   final VoidCallback? onOpenNativeSupport;
   final VoidCallback? onOpenNativeContact;
   final VoidCallback? onOpenBookmarks;
+  final VoidCallback? onOpenMentorship;
   final Future<void> Function()? onEnablePush;
   final Future<void> Function()? onDisablePush;
   final Future<bool> Function()? onLoadPushEnabled;
@@ -394,6 +396,13 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
               onTap: widget.onOpenNotifications,
               entryKey: const Key('account-open-notifications'),
             ),
+            if (widget.onOpenMentorship != null)
+              _AccountEntry(
+                icon: Icons.school_outlined,
+                label: 'Mentorship',
+                onTap: widget.onOpenMentorship,
+                entryKey: const Key('account-open-mentorship'),
+              ),
             if (widget.onOpenNotificationPreferences != null)
               _AccountEntry(
                 icon: Icons.tune_outlined,
