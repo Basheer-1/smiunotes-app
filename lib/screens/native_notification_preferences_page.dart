@@ -83,7 +83,7 @@ class _NativeNotificationPreferencesPageState
                   style: TextStyle(color: colors.onPrimaryContainer,
                     fontSize: 24, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 10),
-                Text('Choose which optional university updates you receive. Essential account and security alerts stay enabled.',
+                Text('Choose which optional university announcements you receive. Essential account and security alerts stay enabled.',
                   style: TextStyle(color: colors.onPrimaryContainer, height: 1.5)),
               ],
             ),
@@ -112,7 +112,7 @@ class _NativeNotificationPreferencesPageState
               child: SwitchListTile(
                 key: const Key('notify-updates-toggle'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                title: const Text('University updates and opportunities',
+                title: const Text('University announcements and opportunities',
                   style: TextStyle(fontWeight: FontWeight.w800)),
                 subtitle: const Text('Optional announcements, deadlines, events and opportunities.'),
                 secondary: const Icon(Icons.campaign_outlined),

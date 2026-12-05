@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../services/native_student_forms_api.dart';
 
 class MentorshipPage extends StatefulWidget {
-  const MentorshipPage({super.key, required this.api});
+  const MentorshipPage({super.key, required this.api, this.embedded = false});
+
+  final bool embedded;
 
   final NativeStudentFormsApi api;
 
@@ -111,9 +113,7 @@ class _MentorshipPageState extends State<MentorshipPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mentorship')),
-      body: FutureBuilder<Map<String, dynamic>>(
+    final content = FutureBuilder<Map<String, dynamic>>(
         future: _data,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -150,8 +150,9 @@ class _MentorshipPageState extends State<MentorshipPage> {
             onRefresh: _reload,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, widget.embedded ? 108 : 16),
               children: [
+                if (widget.embedded) Text('Mentorship', style: heading),
                 const Text('Book a 30-minute session with an SMIU student mentor.'),
                 const SizedBox(height: 12),
                 DropdownButton<String>(
@@ -190,7 +191,10 @@ class _MentorshipPageState extends State<MentorshipPage> {
             ),
           );
         },
-      ),
+    );
+    return widget.embedded ? content : Scaffold(
+      appBar: AppBar(title: const Text('Mentorship')),
+      body: content,
     );
   }
 }

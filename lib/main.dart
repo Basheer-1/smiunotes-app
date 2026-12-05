@@ -9,7 +9,8 @@ import 'screens/native_public_content_page.dart';
 import 'screens/native_student_forms.dart';
 import 'services/native_student_forms_api.dart';
 import 'screens/contributors_directory_page.dart';
-import 'screens/support_dashboard_page.dart';
+import 'screens/mentorship_page.dart';
+import 'services/android_push_bridge.dart';
 import 'models/student_profile.dart';
 import 'services/offline_notes_store.dart';
 import 'screens/offline_library_page.dart';
@@ -120,7 +121,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   static const bool stagingAuthEnabled = bool.fromEnvironment(
     'SMIUNOTES_ENABLE_STAGING_AUTH', defaultValue: false,
   );
@@ -133,7 +134,8 @@ class _AppShellState extends State<AppShell> {
   );
   final GlobalKey<StagingStudentAccountPageState> _studentAccountKey =
       GlobalKey<StagingStudentAccountPageState>();
-  int selectedIndex = 1;
+  int selectedIndex = 0;
+  bool _notificationsBlocked = false;
   int _notesRefreshVersion = 0;
   int _updatesRefreshVersion = 0;
 
@@ -152,7 +154,42 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _restoreOfflineLease();
+    if (StagingStudentAccountPageState.pushEnabled) {
+      WidgetsBinding.instance.addObserver(this);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateNotificationPermission(prompt: true);
+      });
+    }
   }
+
+  @override
+  void dispose() {
+    if (StagingStudentAccountPageState.pushEnabled) {
+      WidgetsBinding.instance.removeObserver(this);
+    }
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _updateNotificationPermission();
+  }
+
+  Future<void> _updateNotificationPermission({bool prompt = false}) async {
+    const bridge = AndroidPushBridge();
+    try {
+      final allowed = prompt
+          ? await bridge.requestPermission()
+          : await bridge.notificationsAllowed();
+      if (!mounted) return;
+      final justAllowed = _notificationsBlocked && allowed;
+      setState(() => _notificationsBlocked = !allowed);
+      if (justAllowed) _studentAccountKey.currentState?.retryAutomaticPush();
+    } catch (_) {
+      // Non-Android builds have no Android permission bridge.
+    }
+  }
+
 
   Future<void> _restoreOfflineLease() async {
     try {
@@ -180,16 +217,7 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _openInformation(BuildContext context, String kind) async {
     if (kind == 'mentorship') {
-      final account = _studentAccountKey.currentState;
-      if (account == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Student sign-in is unavailable in this build.'),
-        ));
-        return;
-      }
-      if (await account.promptStudentSignIn() && context.mounted) {
-        account.openMentorship();
-      }
+      _selectTab(4);
       return;
     }
     if ((kind == 'support' || kind == 'contact') &&
@@ -223,12 +251,44 @@ class _AppShellState extends State<AppShell> {
             ? NativePublicContentPage(kind: kind)
             : NativeInformationPage(kind: kind)));
   }
-  static const labels = ['Notes', 'Updates', 'Study Room', 'Support'];
+  Widget _buildMentorshipTab() {
+    final account = _studentAccountKey.currentState;
+    final profile = _activeProfile;
+    if (profile?.verificationStatus == 'verified' &&
+        profile?.accountStatus == 'active' && account != null) {
+      return MentorshipPage(
+        key: ValueKey(profile?.profileId),
+        api: account.mentorshipApi,
+        embedded: true,
+      );
+    }
+    return ListView(
+      key: const Key('mentorship-tab'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 108),
+      children: [
+        Text('Mentorship', style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 12),
+        Text(profile == null ? 'Sign in with a verified student account to book a session.'
+            : 'Verify your Student Card to use Mentorship.'),
+        const SizedBox(height: 12),
+        if (account != null)
+          FilledButton(
+            onPressed: profile == null
+                ? () => account.promptStudentSignIn()
+                : account.openVerificationStatus,
+            child: Text(profile == null ? 'Sign in' : 'Open verification'),
+          ),
+      ],
+    );
+  }
+
+  static const labels = ['Home', 'Notes', 'Announcements', 'Study Room', 'Mentorship'];
   static const icons = [
+    Icons.home_outlined,
     Icons.menu_book_outlined,
     Icons.campaign_outlined,
     Icons.forum_outlined,
-    Icons.volunteer_activism_outlined,
+    Icons.school_outlined,
   ];
 
   @override
@@ -294,6 +354,8 @@ class _AppShellState extends State<AppShell> {
                             apiConfigured: stagingApiBase.isNotEmpty,
                             studentProfile: _activeProfile,
                             onOpenVerification: () => _studentAccountKey.currentState?.openVerificationStatus(),
+                            onConfigureNotifications: _notificationsBlocked
+                                ? const AndroidPushBridge().openNotificationSettings : null,
                           ),
                           PublicFeedPage(
                             type: 'notes',
@@ -370,7 +432,10 @@ class _AppShellState extends State<AppShell> {
                               return state.openCommunityReply(threadId);
                             },
                           ),
-                          SupportDashboardPage(onOpenContributors: () => _openInformation(context, 'contributors'), onOpenSupport: () => _openInformation(context, 'support')),
+                          if (selectedIndex == 4)
+                            _buildMentorshipTab()
+                          else
+                            const SizedBox.shrink(),
                           if (accountAuthEnabled && stagingApiBase.isNotEmpty)
                             StagingStudentAccountPage(
                               key: _studentAccountKey,
@@ -408,7 +473,7 @@ class _AppShellState extends State<AppShell> {
               padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
               child: Row(
                 children: List.generate(labels.length, (index) {
-                  final tabIndex = index == 3 ? 4 : index + 1;
+                  final tabIndex = index;
                   final active = selectedIndex == tabIndex;
                   return Expanded(
                     child: InkWell(
@@ -518,9 +583,11 @@ class _HomePage extends StatelessWidget {
     required this.apiConfigured,
     this.studentProfile,
     this.onOpenVerification,
+    this.onConfigureNotifications,
   });
   final StudentProfile? studentProfile;
   final VoidCallback? onOpenVerification;
+  final Future<void> Function()? onConfigureNotifications;
   final ValueChanged<int> onNavigate;
   final ValueChanged<String> onOpenInformation;
   final bool apiConfigured;
@@ -544,6 +611,12 @@ class _HomePage extends StatelessWidget {
           key: const Key('testing-build-status'),
           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
         ),
+        if (onConfigureNotifications != null)
+          OutlinedButton.icon(
+            onPressed: onConfigureNotifications,
+            icon: const Icon(Icons.notifications_outlined),
+            label: const Text('Enable Android notifications'),
+          ),
         if (studentProfile != null &&
             (studentProfile!.verificationStatus == 'pending' ||
              studentProfile!.verificationStatus == 'submitted')) ...[
@@ -627,7 +700,7 @@ class _HomePage extends StatelessWidget {
               _QuickLink(icon: Icons.view_list_outlined, title: 'Browse catalogue',
                 caption: 'By department & semester',
                 onTap: () => onOpenInformation('catalogue')),
-              _QuickLink(icon: Icons.campaign_outlined, title: 'Updates', caption: 'Stay informed', onTap: () => onNavigate(2)),
+              _QuickLink(icon: Icons.campaign_outlined, title: 'Announcements', caption: 'Stay informed', onTap: () => onNavigate(2)),
               _QuickLink(icon: Icons.forum_outlined, title: 'Community', caption: 'Connect & discuss', onTap: () => onNavigate(3)),
               _QuickLink(icon: Icons.person_outline, title: 'Profile',
                 caption: 'Your student space', onTap: () => onNavigate(5)),

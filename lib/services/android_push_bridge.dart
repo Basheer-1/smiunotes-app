@@ -7,6 +7,15 @@ class AndroidPushBridge {
 
   static const MethodChannel _channel = MethodChannel('smiunotes/push');
 
+  Future<bool> requestPermission() async =>
+      await _channel.invokeMethod<bool>('requestPermission') ?? false;
+
+  Future<bool> notificationsAllowed() async =>
+      await _channel.invokeMethod<bool>('notificationsAllowed') ?? false;
+
+  Future<void> openNotificationSettings() =>
+      _channel.invokeMethod<void>('openNotificationSettings');
+
   Future<String> requestToken({
     required bool userOptedIn,
     required bool verifiedSession,

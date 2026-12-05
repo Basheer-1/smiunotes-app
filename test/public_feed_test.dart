@@ -10,7 +10,7 @@ final _testDeadlineDate = _dateOnly(_testNow.add(const Duration(days: 5)));
 String _dateOnly(DateTime date) => date.toIso8601String().split('T').first;
 
 class FakeApi extends PublicFeedApi {
-  const FakeApi();
+  const FakeApi({super.baseUrl});
   @override
   Future<Map<String, dynamic>> fetchManifest(String noteId) async {
     if (noteId != 'note-1') throw StateError('Unexpected note');
@@ -59,6 +59,7 @@ class FakeApi extends PublicFeedApi {
           'id': 'update-1', 'title': 'Exam timetable',
           'summary': 'Schedule announcement',
           'body': 'Exams start soon',
+          'image_url': '/api/updates/image/12345678-1234-1234-1234-123456789abc',
           'category': 'inside',
           'event_date': _testEventDate,
           'deadline_date': _testDeadlineDate,
@@ -176,6 +177,22 @@ void main() {
     final detail = find.byKey(const Key('update-apply-now-detail'));
     await tester.ensureVisible(detail);
     expect(tester.widget<FilledButton>(detail).onPressed, isNull);
+  });
+
+  testWidgets('Opened announcement uses the cover image from the API', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: PublicFeedPage(
+        type: 'updates', api: FakeApi(baseUrl: 'https://smiunotes.com'))),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Exam timetable'));
+    await tester.tap(find.text('Exam timetable'));
+    await tester.pumpAndSettle();
+    final image = tester.widget<Image>(
+      find.byKey(const Key('announcement-detail-image')),
+    );
+    expect((image.image as NetworkImage).url,
+      'https://smiunotes.com/api/updates/image/12345678-1234-1234-1234-123456789abc');
   });
 
   testWidgets('Updates card displays Upcoming status for future event',

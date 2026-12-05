@@ -178,7 +178,7 @@ class _PublicFeedPageState extends State<PublicFeedPage>
     physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 92),
     children: [
-      Text(isNotes ? 'Study Notes' : 'Campus Updates',
+      Text(isNotes ? 'Study Notes' : 'Campus Announcements',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
           color: Theme.of(context).colorScheme.onSurface)),
       const SizedBox(height: 10),
@@ -201,7 +201,7 @@ class _PublicFeedPageState extends State<PublicFeedPage>
         controller: search,
         onSubmitted: (_) => filter(),
         decoration: InputDecoration(
-          hintText: isNotes ? 'Search courses, codes, lecturers...' : 'Search campus updates...', prefixIcon: const Icon(Icons.search, size: 18),
+          hintText: isNotes ? 'Search courses, codes, lecturers...' : 'Search announcements...', prefixIcon: const Icon(Icons.search, size: 18),
           suffixIcon: IconButton(onPressed: filter, icon: const Icon(Icons.arrow_forward)),
           filled: true,
           fillColor: Theme.of(context).colorScheme.surface,
@@ -261,7 +261,7 @@ class _PublicFeedPageState extends State<PublicFeedPage>
             children: [
               for (final entry in const [
                 ('Browse Notes', Icons.auto_stories_outlined, 'notes'),
-                ('Campus Updates', Icons.campaign_outlined, 'updates'),
+                ('Campus Announcements', Icons.campaign_outlined, 'updates'),
                 ('Contributors', Icons.groups_outlined, 'contributors'),
                 ('Support', Icons.favorite_border_rounded, 'support'),
               ])
@@ -486,6 +486,17 @@ class _FeedTile extends StatelessWidget {
     }
   }
 
+  String? get _announcementImage {
+    final imagePath = data['image_url']?.toString() ?? '';
+    final origin = Uri.tryParse(api.baseUrl);
+    return !isNote &&
+      RegExp(r'^/api/updates/image/[0-9a-f-]{36}$', caseSensitive: false)
+        .hasMatch(imagePath) &&
+      origin != null && origin.scheme == 'https' && origin.host.isNotEmpty &&
+      origin.userInfo.isEmpty
+      ? origin.resolve(imagePath).toString() : null;
+  }
+
   void _openDetail(BuildContext context) {
     if (isNote) {
       if (restricted && !canOpenRestricted) {
@@ -501,6 +512,7 @@ class _FeedTile extends StatelessWidget {
       ));
       return;
     }
+    final image = _announcementImage;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -512,7 +524,7 @@ class _FeedTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 10, 24, 38),
             children: [
               if (data['is_pinned'] == true)
-                Text('IMPORTANT UPDATE', style: TextStyle(
+                Text('IMPORTANT ANNOUNCEMENT', style: TextStyle(
                   color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800,
                   letterSpacing: 1.1)),
               const SizedBox(height: 8),
@@ -521,6 +533,19 @@ class _FeedTile extends StatelessWidget {
               const SizedBox(height: 14),
               Text(summary, style: const TextStyle(
                 fontSize: 15, height: 1.55)),
+              if (image != null) ...[
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    image,
+                    key: const Key('announcement-detail-image'),
+                    fit: BoxFit.contain,
+                    semanticLabel: 'Announcement image',
+                    errorBuilder: (_, _, _) => const Text('Announcement image could not load.'),
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
               if ((data['stream']?.toString() ?? '').isNotEmpty)
                 Text('Section: ${data['stream']}'),
@@ -567,14 +592,7 @@ class _FeedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final imagePath = data['image_url']?.toString() ?? '';
-    final origin = Uri.tryParse(api.baseUrl);
-    final image = !isNote &&
-      RegExp(r'^/api/updates/image/[0-9a-f-]{36}$', caseSensitive: false)
-        .hasMatch(imagePath) &&
-      origin != null && origin.scheme == 'https' && origin.host.isNotEmpty &&
-      origin.userInfo.isEmpty
-      ? origin.resolve(imagePath).toString() : null;
+    final image = _announcementImage;
     final applyUrl = ExternalLinkOpener.trustedHttps(data['application_url']);
     final applyExpired = isUpdateApplicationExpired(data['deadline_date']);
     if (compactUpdate) {
