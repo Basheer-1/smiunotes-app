@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'note_reader_page.dart';
 import '../services/external_link_opener.dart';
 import '../services/update_deadline.dart';
@@ -205,7 +206,7 @@ class _PublicFeedPageState extends State<PublicFeedPage>
           suffixIcon: IconButton(onPressed: filter, icon: const Icon(Icons.arrow_forward)),
           filled: true,
           fillColor: Theme.of(context).colorScheme.surface,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
+          border: OutlineInputBorder(borderRadius: GlassShape.corners(GlassShape.field))),
       ),
       const SizedBox(height: 10),
       if (isNotes && _continueFuture != null) FutureBuilder<Map<String, dynamic>?>(
@@ -217,10 +218,10 @@ class _PublicFeedPageState extends State<PublicFeedPage>
             child: InkWell(
               key: const Key('continue-study-note'),
               onTap: () => widget.onResume?.call(note['note_id'] as String),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: GlassShape.corners(GlassShape.control),
               child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: GlassShape.corners(GlassShape.control),
                 border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
                 child: Row(children: [
                   Icon(Icons.menu_book_rounded, color: Theme.of(context).colorScheme.primary),
@@ -290,7 +291,7 @@ class _PublicFeedPageState extends State<PublicFeedPage>
                     backgroundColor: Theme.of(context).colorScheme.surface
                       .withValues(alpha: .65),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: GlassShape.corners(GlassShape.control)),
                   ),
                 )),
             ],
@@ -536,7 +537,7 @@ class _FeedTile extends StatelessWidget {
               if (image != null) ...[
                 const SizedBox(height: 16),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: GlassShape.corners(GlassShape.control),
                   child: Image.network(
                     image,
                     key: const Key('announcement-detail-image'),
@@ -596,17 +597,16 @@ class _FeedTile extends StatelessWidget {
     final applyUrl = ExternalLinkOpener.trustedHttps(data['application_url']);
     final applyExpired = isUpdateApplicationExpired(data['deadline_date']);
     if (compactUpdate) {
-      return Container(
+      const inset = 10.0;
+      final coverCorner = GlassShape.inset(outer: GlassShape.card, padding: inset);
+      return LiquidGlass(
         key: Key('deadline-card-${data['id']}'),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: scheme.outlineVariant),
-        ),
+        padding: const EdgeInsets.all(inset),
+        radius: GlassShape.card,
+        blurBackdrop: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (image != null)
-            ClipRRect(borderRadius: BorderRadius.circular(9),
+            ClipRRect(borderRadius: coverCorner,
               child: Image.network(image, width: double.infinity, height: 75,
                 fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) =>
                   const SizedBox(height: 75, child: Center(
@@ -644,16 +644,18 @@ class _FeedTile extends StatelessWidget {
       );
     }
     if (!isNote) {
+      const inset = 9.0;
+      final coverCorner = GlassShape.inset(outer: GlassShape.field, padding: inset);
       return Card(
         margin: const EdgeInsets.only(bottom: 7),
         color: scheme.surface, elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11),
+        shape: RoundedRectangleBorder(borderRadius: GlassShape.corners(GlassShape.field),
           side: BorderSide(color: scheme.outlineVariant)),
         child: InkWell(onTap: () => _openDetail(context),
-          borderRadius: BorderRadius.circular(11),
-          child: Padding(padding: const EdgeInsets.all(9),
+          borderRadius: GlassShape.corners(GlassShape.field),
+          child: Padding(padding: const EdgeInsets.all(inset),
             child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(7),
+              ClipRRect(borderRadius: coverCorner,
                 child: SizedBox(width: 49, height: 49,
                   child: image == null
                     ? const Icon(Icons.campaign_rounded)
@@ -701,7 +703,7 @@ class _FeedTile extends StatelessWidget {
       color: scheme.surface, elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: GlassShape.corners(GlassShape.control),
         side: BorderSide(color: scheme.outlineVariant)),
       child: ListTile(
         dense: true,
@@ -725,7 +727,7 @@ class _FeedTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(borderRadius: GlassShape.corners(GlassShape.control),
         side: BorderSide(color: scheme.outlineVariant)),
       color: scheme.surface.withValues(alpha: .96),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -838,7 +840,7 @@ class _UpdateStatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: GlassShape.corners(GlassShape.pill),
         border: Border.all(color: foreground.withValues(alpha: .20)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -861,7 +863,7 @@ class _FeedPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: scheme.primaryContainer.withValues(alpha: .7),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: GlassShape.corners(GlassShape.card),
       ),
       child: Text(label, style: TextStyle(
         fontSize: 11, fontWeight: FontWeight.w700,

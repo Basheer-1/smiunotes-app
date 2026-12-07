@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/external_link_opener.dart';
 import 'secure_website_form_page.dart';
@@ -26,7 +27,7 @@ class NativeInformationPage extends StatelessWidget {
               gradient: LinearGradient(colors: [
                 colors.primaryContainer, colors.surfaceContainerHigh,
               ]),
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: GlassShape.corners(GlassShape.raised),
             ),
             padding: const EdgeInsets.all(25),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +125,7 @@ class _InfoCard extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 12),
     elevation: 0,
     color: Theme.of(context).colorScheme.surface.withValues(alpha: .92),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+    shape: RoundedRectangleBorder(borderRadius: GlassShape.corners(GlassShape.card),
       side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
     child: Padding(
       padding: const EdgeInsets.all(20),

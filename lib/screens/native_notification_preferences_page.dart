@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One-account updates subscription preference, independent from Android
@@ -72,7 +73,7 @@ class _NativeNotificationPreferencesPageState
               gradient: LinearGradient(colors: [
                 colors.primaryContainer, colors.surfaceContainerHigh,
               ]),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: GlassShape.corners(GlassShape.raised),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -107,7 +108,7 @@ class _NativeNotificationPreferencesPageState
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(19),
+                borderRadius: GlassShape.corners(GlassShape.card),
                 side: BorderSide(color: colors.outlineVariant)),
               child: SwitchListTile(
                 key: const Key('notify-updates-toggle'),

@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/contributors_api.dart';
 
@@ -55,19 +56,17 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
     }
   }
 
-  Widget _panel({required Widget child}) => Container(
+  Widget _panel({required Widget child}) => LiquidGlass(
     padding: const EdgeInsets.all(13),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-    ),
+    blurBackdrop: false,
     child: child,
   );
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    const tabInset = 3.0;
+    final tabRadius = GlassShape.inset(outer: GlassShape.field, padding: tabInset);
     final foreground = colors.onSurface;
     final secondary = colors.onSurfaceVariant;
     return RefreshIndicator(
@@ -77,25 +76,24 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
         children: [
-          Container(
-            height: 36,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(11),
-            ),
+          SizedBox(
+            height: 38,
+            child: LiquidGlass(
+            radius: GlassShape.field,
+            padding: const EdgeInsets.all(tabInset),
+            blurBackdrop: false,
             child: Row(children: [
               for (final entry in [(true, 'Contributors'), (false, 'Support')])
                 Expanded(child: InkWell(
                   key: Key(entry.$1 ? 'support-contributors-tab' : 'support-donate-tab'),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: tabRadius,
                   onTap: () => setState(() => showContributors = entry.$1),
                   child: Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: showContributors == entry.$1
                           ? colors.primaryContainer : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: tabRadius,
                     ),
                     child: Text(entry.$2, style: TextStyle(
                       color: showContributors == entry.$1
@@ -103,6 +101,7 @@ class _SupportDashboardPageState extends State<SupportDashboardPage> {
                   ),
                 )),
             ]),
+            ),
           ),
           const SizedBox(height: 22),
           if (showContributors) ...[

@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'native_information_pages.dart';
 
@@ -21,7 +22,7 @@ class NativePublicContentPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: GlassShape.corners(GlassShape.raised),
                 gradient: LinearGradient(colors: [
                   colors.primaryContainer, colors.surfaceContainerHigh,
                 ]),
@@ -43,7 +44,7 @@ class NativePublicContentPage extends StatelessWidget {
                 elevation: 0,
                 margin: const EdgeInsets.only(bottom: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: GlassShape.corners(GlassShape.card),
                   side: BorderSide(color: colors.outlineVariant),
                 ),
                 child: Padding(
