@@ -105,6 +105,9 @@ class _SmiuNotesAppState extends State<SmiuNotesApp> {
         textTheme: websiteTypography,
       )),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+      themeAnimationDuration: WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations
+          ? Duration.zero : const Duration(milliseconds: 160),
+      themeAnimationCurve: Curves.easeOutCubic,
       home: AppShell(
         darkMode: darkMode,
         onThemeChanged: _changeTheme,
@@ -590,19 +593,17 @@ class _HomePage extends StatelessWidget {
       key: const Key('home-page'),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
       children: [
-        Text('YOUR STUDENT COMPANION', style: TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
+        Text('Course notes for SMIU students',
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+            fontWeight: FontWeight.w800, height: 1.13)),
         const SizedBox(height: 10),
-        Text('Everything SMIU,\nin one place.', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, height: 1.15, color: Theme.of(context).colorScheme.onSurface)),
-        const SizedBox(height: 10),
-        Text('Find notes, stay updated and connect with your university community.', style: TextStyle(fontSize: 14, height: 1.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 12),
-        Text(
-          apiConfigured
-              ? 'Explore public resources freely. Sign in for your personal library.'
-              : 'M4 testing build • Preview mode: live content and student login are not configured.',
-          key: const Key('testing-build-status'),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
-        ),
+        Text('Browse by department, semester, or subject.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 14),
+        if (!apiConfigured)
+          const Text('Preview mode: live content and student login are not configured.',
+            key: Key('testing-build-status')),
         if (onConfigureNotifications != null)
           OutlinedButton.icon(
             onPressed: onConfigureNotifications,
@@ -657,30 +658,17 @@ class _HomePage extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        LiquidGlass(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.auto_stories_rounded, color: Theme.of(context).colorScheme.primary, size: 32),
-              const SizedBox(height: 12),
-              Text('Ready to learn?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 22, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 7),
-              Text('Explore study notes organised around your academic journey.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5)),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                key: const Key('explore-notes'),
-                onPressed: () => onNavigate(1),
-                style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary,
-                     foregroundColor: Theme.of(context).colorScheme.onPrimary),
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('Explore notes'),
-              ),
-            ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const Key('explore-notes'),
+            onPressed: () => onNavigate(1),
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: const Text('Browse notes'),
           ),
         ),
-        const SizedBox(height: 25),
-        Text('Explore SMIUNotes', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
+        const SizedBox(height: 24),
+        Text('Student services', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -688,12 +676,11 @@ class _HomePage extends StatelessWidget {
             final items = [
               _QuickLink(icon: Icons.school_outlined, title: 'Mentorship',
                 caption: 'Book a session', onTap: () => onOpenInformation('mentorship')),
-              _QuickLink(icon: Icons.menu_book_outlined, title: 'Notes', caption: 'Study smarter', onTap: () => onNavigate(1)),
               _QuickLink(icon: Icons.view_list_outlined, title: 'Browse catalogue',
                 caption: 'By department & semester',
                 onTap: () => onOpenInformation('catalogue')),
-              _QuickLink(icon: Icons.campaign_outlined, title: 'Announcements', caption: 'Stay informed', onTap: () => onNavigate(2)),
-              _QuickLink(icon: Icons.forum_outlined, title: 'Community', caption: 'Connect & discuss', onTap: () => onNavigate(3)),
+              _QuickLink(icon: Icons.campaign_outlined, title: 'Announcements', caption: 'Campus notices and opportunities', onTap: () => onNavigate(2)),
+              _QuickLink(icon: Icons.forum_outlined, title: 'Community', caption: 'Student discussions', onTap: () => onNavigate(3)),
               _QuickLink(icon: Icons.person_outline, title: 'Profile',
                 caption: 'Your student space', onTap: () => onNavigate(5)),
               _QuickLink(icon: Icons.favorite_outline, title: 'Support',
@@ -706,14 +693,10 @@ class _HomePage extends StatelessWidget {
                 caption: 'Meet note creators',
                 onTap: () => onOpenInformation('contributors')),
             ];
-            return GridView.count(
-              crossAxisCount: wide ? 4 : 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: wide ? 1.25 : 1.25,
-              children: items,
+            final width = wide ? (constraints.maxWidth - 20) / 2 : constraints.maxWidth;
+            return Wrap(
+              spacing: 20,
+              children: [for (final item in items) SizedBox(width: width, child: item)],
             );
           },
         ),
@@ -733,49 +716,16 @@ class _QuickLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const inset = 13.0;
-    return LiquidGlass(
-      radius: GlassShape.card,
-      padding: EdgeInsets.zero,
-      blurBackdrop: false,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: GlassShape.inset(outer: GlassShape.card, padding: 0),
-          child: Padding(
-            padding: const EdgeInsets.all(inset),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: .12),
-                      borderRadius: GlassShape.inset(outer: GlassShape.card, padding: inset),
-                    ),
-                    child: Icon(icon, color: scheme.primary, size: 23),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.arrow_outward_rounded, size: 16,
-                    color: scheme.primary.withValues(alpha: .70)),
-                ]),
-                const SizedBox(height: 10),
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5,
-                    color: scheme.onSurface, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 3),
-                Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.5, height: 1.15,
-                    color: scheme.onSurfaceVariant)),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final colors = Theme.of(context).colorScheme;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      minVerticalPadding: 10,
+      leading: Icon(icon, color: colors.primary),
+      title: Text(title, style: Theme.of(context).textTheme.titleSmall),
+      subtitle: Text(caption),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      shape: GlassShape.outline(GlassShape.control),
+      onTap: onTap,
     );
   }
 }
