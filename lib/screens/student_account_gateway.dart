@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/student_profile.dart';
@@ -305,7 +306,7 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24)),
+                borderRadius: GlassShape.corners(GlassShape.raised)),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(children: [
@@ -331,7 +332,7 @@ class StudentAccountGatewayState extends State<StudentAccountGateway> {
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: GlassShape.corners(GlassShape.raised),
                 side: BorderSide(color: colors.outlineVariant)),
               child: Padding(
                 padding: const EdgeInsets.all(22),
@@ -569,7 +570,7 @@ class _AccountEntry extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     elevation: 0,
     margin: const EdgeInsets.only(bottom: 9),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    shape: RoundedRectangleBorder(borderRadius: GlassShape.corners(GlassShape.field)),
     child: ListTile(
       key: entryKey,
       minTileHeight: 55,

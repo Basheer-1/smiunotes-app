@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/contributors_api.dart';
 
@@ -69,7 +70,7 @@ class _ContributorsDirectoryPageState extends State<ContributorsDirectoryPage> {
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.only(bottom: 9),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: GlassShape.corners(GlassShape.card),
         color: colors.surface.withValues(alpha: .9),
         border: Border.all(color: colors.outlineVariant),
       ),
@@ -113,7 +114,7 @@ class _ContributorsDirectoryPageState extends State<ContributorsDirectoryPage> {
           Container(
             padding: const EdgeInsets.all(23),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(25),
+              borderRadius: GlassShape.corners(GlassShape.raised),
               gradient: LinearGradient(colors: [
                 colors.primaryContainer, colors.surfaceContainerHigh]),
             ),
@@ -139,7 +140,7 @@ class _ContributorsDirectoryPageState extends State<ContributorsDirectoryPage> {
           for (final board in boards) ...[
             Card(elevation: 0, margin: const EdgeInsets.only(bottom: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22)),
+                borderRadius: GlassShape.corners(GlassShape.card)),
               child: Padding(padding: const EdgeInsets.all(15),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -182,7 +183,7 @@ class _ContributorsDirectoryPageState extends State<ContributorsDirectoryPage> {
               prefixIcon: const Icon(Icons.search_rounded),
               hintText: 'Search by name',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18))),
+                borderRadius: GlassShape.corners(GlassShape.card))),
             onSubmitted: (_) => applyFilters(),
           ),
           DropdownButtonFormField<String>(

@@ -1,3 +1,4 @@
+import 'theme/liquid_glass.dart';
 import 'screens/notification_inbox_page.dart';
 import 'screens/native_catalogue_page.dart';
 import 'screens/staging_student_account_page.dart';
@@ -75,14 +76,14 @@ class _SmiuNotesAppState extends State<SmiuNotesApp> {
     return MaterialApp(
       title: 'SMIUNotes',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      theme: GlassShape.theme(ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: archiveBlue),
         scaffoldBackgroundColor: const Color(0xFFF0F5FA),
         fontFamily: 'SMIUInter',
         textTheme: websiteTypography,
-      ),
-      darkTheme: ThemeData(
+      )),
+      darkTheme: GlassShape.theme(ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF87B9F8),
@@ -102,7 +103,7 @@ class _SmiuNotesAppState extends State<SmiuNotesApp> {
         scaffoldBackgroundColor: const Color(0xFF0B1420),
         fontFamily: 'SMIUInter',
         textTheme: websiteTypography,
-      ),
+      )),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
       home: AppShell(
         darkMode: darkMode,
@@ -291,6 +292,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  static const _navInset = 3.0;
+
   static const labels = ['Home', 'Notes', 'Announcements', 'Study Room', 'Mentorship'];
   static const icons = [
     Icons.home_outlined,
@@ -477,19 +480,25 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 550),
-            child: _Glass(
-              radius: 12,
-              padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+            child: LiquidGlass(
+              radius: GlassShape.compact,
+              padding: const EdgeInsets.all(_navInset),
               child: Row(
                 children: List.generate(labels.length, (index) {
                   final tabIndex = index;
                   final active = selectedIndex == tabIndex;
+                  final corner = GlassShape.inset(outer: GlassShape.compact, padding: _navInset);
+                  final colors = Theme.of(context).colorScheme;
                   return Expanded(
                     child: InkWell(
                       key: Key('tab-$tabIndex'),
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: corner,
                       onTap: () => _selectTab(tabIndex),
-                      child: Padding(
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          borderRadius: corner,
+                          color: active ? colors.primaryContainer.withValues(alpha: .75) : null,
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 1),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -556,32 +565,6 @@ class _Glow extends StatelessWidget {
   Widget build(BuildContext context) => ImageFiltered(
     imageFilter: ImageFilter.blur(sigmaX: 75, sigmaY: 75),
     child: Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.45))),
-  );
-}
-
-class _Glass extends StatelessWidget {
-  const _Glass({required this.child, this.padding = const EdgeInsets.all(18), this.radius = 22});
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(radius),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(
-            alpha: Theme.of(context).brightness == Brightness.dark ? 0.82 : 0.74),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 1.2),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 28, offset: const Offset(0, 10))],
-        ),
-        child: child,
-      ),
-    ),
   );
 }
 
@@ -674,7 +657,7 @@ class _HomePage extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        _Glass(
+        LiquidGlass(
           padding: const EdgeInsets.all(22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -751,31 +734,18 @@ class _QuickLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(21),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [
-            scheme.primaryContainer.withValues(alpha: dark ? .58 : .64),
-            scheme.surface.withValues(alpha: dark ? .93 : .86),
-          ],
-        ),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .85)),
-        boxShadow: [
-          BoxShadow(color: scheme.shadow.withValues(alpha: dark ? .14 : .07),
-            blurRadius: 19, offset: const Offset(0, 7)),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    const inset = 13.0;
+    return LiquidGlass(
+      radius: GlassShape.card,
+      padding: EdgeInsets.zero,
+      blurBackdrop: false,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(21),
+          borderRadius: GlassShape.inset(outer: GlassShape.card, padding: 0),
           child: Padding(
-            padding: const EdgeInsets.all(13),
+            padding: const EdgeInsets.all(inset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -785,7 +755,7 @@ class _QuickLink extends StatelessWidget {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: scheme.primary.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: GlassShape.inset(outer: GlassShape.card, padding: inset),
                     ),
                     child: Icon(icon, color: scheme.primary, size: 23),
                   ),

@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import '../services/native_student_forms_api.dart';
@@ -252,7 +253,7 @@ class _NativeSupportFormPageState extends State<NativeSupportFormPage> {
     final colors = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: GlassShape.corners(GlassShape.raised),
         gradient: LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: [colors.primaryContainer, colors.surface],
@@ -268,7 +269,7 @@ class _NativeSupportFormPageState extends State<NativeSupportFormPage> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: colors.primary.withValues(alpha: .13),
-            borderRadius: BorderRadius.circular(15)),
+            borderRadius: GlassShape.corners(GlassShape.field)),
           child: Icon(Icons.favorite_rounded, color: colors.primary, size: 30),
         ),
         const SizedBox(height: 16),

@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import '../models/student_profile.dart';
@@ -314,7 +315,7 @@ class _NativeProfileSettingsPageState extends State<NativeProfileSettingsPage> {
     return Container(
       margin: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: GlassShape.corners(GlassShape.raised),
         color: c.surface.withValues(alpha: .90),
         border: Border.all(color: c.outlineVariant.withValues(alpha: .75)),
         boxShadow: [
@@ -364,7 +365,7 @@ class _NativeProfileSettingsPageState extends State<NativeProfileSettingsPage> {
         children: [
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: GlassShape.corners(GlassShape.hero),
               gradient: LinearGradient(
                 begin: Alignment.topLeft, end: Alignment.bottomRight,
                 colors: [c.primaryContainer, c.surface],

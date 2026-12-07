@@ -1,3 +1,4 @@
+import '../theme/liquid_glass.dart';
 import 'community_thread_page.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/public_feed_api.dart';
@@ -131,7 +132,7 @@ class _CommunityFeedPageState extends State<CommunityFeedPage> {
           if (raw is Map<String, dynamic>)
             Card(
               margin: const EdgeInsets.only(bottom: 9),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+              shape: RoundedRectangleBorder(borderRadius: GlassShape.corners(GlassShape.control),
                 side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
               color: Theme.of(context).colorScheme.surface,
               child: ListTile(
