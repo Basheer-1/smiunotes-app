@@ -6,6 +6,8 @@
 
 ## Maintainer handover: read this first
 
+The [project handover and fork guide](https://github.com/Basheer-1/cyphernotes/blob/main/docs/HANDOVER-AND-FORK.md) explains backend ownership, independent infrastructure and shared release checks. For your own fork, configure your API origin before testing account flows, and align the Android application ID, Firebase Android app, app links and release signing.
+
 The mobile app is a **separate Flutter/Dart client of the same SMIUNotes ecosystem**. It does not have a separate authoritative student/notes database: web services expose a versioned HTTPS API, and changes must remain compatible with the website. This document describes the checked repository structure and operational safeguards, **not a claim that every feature flag is enabled or every installed APK contains the latest commit**.
 
 If you are taking over:
